@@ -334,9 +334,7 @@ describe("insuree actions", () => {
       expect(gql).toContain("poverty: false");
     });
 
-    // Currently fails: the formatter marks the head by writing to the object it was given,
-    // which is the one held in the store.
-    it.fails("leaves the family it was given alone", () => {
+    it("leaves the family it was given alone", () => {
       const headInsuree = { chfId: "chf-1" };
 
       actions.formatFamilyGQL(mm, { ...family, headInsuree });
@@ -413,9 +411,7 @@ describe("insuree actions", () => {
         .toContain('uuid: "fam-1", insureeUuid: "uuid-1"');
     });
 
-    // Currently fails: these stamp the generated id onto the record they were handed,
-    // which is the object held in the store.
-    it.fails.each([
+    it.each([
       ["deleteFamily", (record) => actions.deleteFamily(mm, record, true, "label")],
       ["removeInsuree", (record) => actions.removeInsuree(mm, "fam-1", record, false, "label")],
       ["deleteInsuree", (record) => actions.deleteInsuree(mm, "fam-1", record, "label")],
@@ -468,5 +464,28 @@ describe("insuree actions", () => {
         payload: { headSelected },
       });
     });
+  });
+});
+
+const modulesManager = { getProjection: () => "{id, uuid, code, name, location{id, parent{id}}}" };
+
+describe("fetchInsuree", () => {
+  const { payload, type } = actions.fetchInsuree(modulesManager, "070707070");
+
+  it("looks the CHFID up nationwide", () => {
+    expect(type).toBe("INSUREE_INSUREE");
+    expect(payload).toContain('chfId:"070707070", ignoreLocation:true');
+  });
+
+  it("keeps what the forms it serves read", () => {
+    for (const field of ["id", "uuid", "chfId", "lastName", "otherNames", "dob", "family{id,uuid}"]) {
+      expect(payload).toContain(field);
+    }
+  });
+
+  it("leaves the family head and the location tree to the insuree page", () => {
+    expect(payload).not.toContain("headInsuree");
+    expect(payload).not.toContain("location");
+    expect(payload).not.toContain("parent");
   });
 });

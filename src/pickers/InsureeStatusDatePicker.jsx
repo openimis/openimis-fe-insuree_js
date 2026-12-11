@@ -7,6 +7,7 @@ const InsureeStatusDatePicker = (props) => {
   const {
     readOnly,
     value,
+    updateAttribute,
   } = props;
 
   return (

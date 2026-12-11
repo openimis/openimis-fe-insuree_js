@@ -5,7 +5,8 @@ vi.mock("@mui/material/styles", () => ({
   styled: () => () => "styled-component",
 }));
 
-vi.mock("@openimis/fe-core", () => ({
+vi.mock("@openimis/fe-core", async () => ({
+  injectIntl: (await import("@openimis/fe-core/testing")).injectIntl,
   Form: "Form",
   Helmet: "Helmet",
   ProgressOrError: "ProgressOrError",
@@ -41,6 +42,8 @@ vi.mock("../components/InsureeMasterPanel", () => ({
   default: "InsureeMasterPanel",
 }));
 
+const { InsureeForm } = await import("./InsureeForm");
+
 const modulesManager = {
   getConf: (_module, _key, defaultValue) => defaultValue,
 };
@@ -55,8 +58,7 @@ const validInsuree = {
   statusReason: null,
 };
 
-const buildForm = async ({ originalInsuree = validInsuree, editedInsuree = validInsuree, lockNew = false, isChfIdValid = true } = {}) => {
-  const { InsureeForm } = await import("./InsureeForm");
+const buildForm = ({ originalInsuree = validInsuree, editedInsuree = validInsuree, lockNew = false, isChfIdValid = true } = {}) => {
   const form = new InsureeForm({
     insuree: originalInsuree,
     isChfIdValid,
@@ -73,14 +75,14 @@ const buildForm = async ({ originalInsuree = validInsuree, editedInsuree = valid
 };
 
 describe("InsureeForm.canSave", () => {
-  it("rejects unchanged insurees", async () => {
-    const form = await buildForm();
+  it("rejects unchanged insurees", () => {
+    const form = buildForm();
 
     expect(form.canSave()).toBe(false);
   });
 
-  it("rejects locked forms", async () => {
-    const form = await buildForm({
+  it("rejects locked forms", () => {
+    const form = buildForm({
       editedInsuree: { ...validInsuree, otherNames: "Janet" },
       lockNew: true,
     });
@@ -88,8 +90,8 @@ describe("InsureeForm.canSave", () => {
     expect(form.canSave()).toBe(false);
   });
 
-  it("rejects invalid insuree numbers", async () => {
-    const form = await buildForm({
+  it("rejects invalid insuree numbers", () => {
+    const form = buildForm({
       editedInsuree: { ...validInsuree, otherNames: "Janet" },
       isChfIdValid: false,
     });
@@ -97,16 +99,16 @@ describe("InsureeForm.canSave", () => {
     expect(form.canSave()).toBe(false);
   });
 
-  it("rejects changed insurees that fail business validation", async () => {
-    const form = await buildForm({
+  it("rejects changed insurees that fail business validation", () => {
+    const form = buildForm({
       editedInsuree: { ...validInsuree, otherNames: null },
     });
 
     expect(form.canSave()).toBe(false);
   });
 
-  it("accepts changed insurees that pass business validation", async () => {
-    const form = await buildForm({
+  it("accepts changed insurees that pass business validation", () => {
+    const form = buildForm({
       editedInsuree: { ...validInsuree, otherNames: "Janet" },
     });
 
