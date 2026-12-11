@@ -10,6 +10,8 @@ import {
   ProgressOrError,
   Contributions,
   ControlledField,
+  GRID_RESPONSIVE_LARGE,
+  GRID_RESPONSIVE_SMALL,
   withHistory,
   withModulesManager,
   injectIntl,
